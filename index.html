@@ -1403,7 +1403,10 @@ function daysSince(station,code){
   const latest=lastInspection(station,code);
   return latest?Math.max(0,Math.round((periodEnd()-latest)/864e5)):null;
 }
-function fmtDate(d){
+/* Formats a Date object as DD.MM.YYYY. Named differently from fmtDate (which takes
+   the date text of a sheet row) because two functions called fmtDate overrode each
+   other and made every record list throw. */
+function fmtDateDots(d){
   return d?String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear():"";
 }
 function stationCount(station,code){
@@ -2403,7 +2406,7 @@ renderAttention=function(){
     /* Two gates can carry the same number on different sections, so the
        section has to be on the row or the reader cannot tell them apart. */
     const when=(r.where?r.where+" · ":"")+(r.never?"never inspected — interlocked"
-      :r.last?"last on "+fmtDate(r.last)
+      :r.last?"last on "+fmtDateDots(r.last)
       :"no inspection recorded");
     return '<button class="att" type="button" data-kind="'+r.kind+'" data-id="'+esc(r.id||"")+'" '+
       'data-station="'+esc(r.st)+'" data-code="'+esc(r.code||mapFocus||"")+'">'+
