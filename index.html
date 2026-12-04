@@ -156,7 +156,7 @@ body{font-family:var(--font);background:var(--plane);color:var(--ink);font-size:
 
 /* ── Map ───────────────────────────────────────────────────────── */
 .map-wrap{position:relative;background:var(--plane);border-radius:0 0 var(--r) var(--r);overflow:hidden}
-.map-row{display:grid;grid-template-columns:1fr minmax(260px,320px)}
+.map-row{display:block}
 
 /* ── Drawn map ─────────────────────────────────────────────────── */
 .region{stroke:var(--map-border);stroke-width:1.1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
@@ -206,7 +206,7 @@ body{font-family:var(--font);background:var(--plane);color:var(--ink);font-size:
 .map-north{position:absolute;right:var(--sp3);top:calc(var(--sp3) + 44px);width:30px;height:30px;border-radius:50%;
   background:var(--surface);border:1px solid var(--edge-2);display:grid;place-items:center;
   font-size:11px;font-weight:700;color:var(--ink-2);pointer-events:none}
-.map-svg{display:block;width:100%;height:clamp(420px,58vh,660px);cursor:grab;touch-action:none}
+.map-svg{display:block;width:100%;height:clamp(480px,74vh,840px);cursor:grab;touch-action:none}
 .attention{border-left:1px solid var(--grid);display:flex;flex-direction:column;min-width:0;background:var(--surface)}
 .attention-head{padding:var(--sp4);border-bottom:1px solid var(--grid)}
 .att-search{
@@ -769,15 +769,6 @@ tbody tr:last-child td{border-bottom:none}
             <div class="map-tip" id="mapTip"></div>
             <div class="map-fallback" id="mapFallback" hidden></div>
           </div>
-          <aside class="attention">
-            <div class="attention-head">
-              <div class="card-title">Last inspected</div>
-              <div class="card-sub" id="attSub">Longest gaps first — select to open the record</div>
-              <input class="att-search" id="attSearch" type="search" autocomplete="off"
-                     placeholder="Find any station or gate…" aria-label="Find a station or level-crossing gate">
-            </div>
-            <div class="attention-list" id="attentionList"></div>
-          </aside>
           </div>
           <p class="map-foot">Operational layout: Northern Railway Delhi Division System Map, corrected to 31 March 2024. Level crossings: supplied TOTAL L-XING GATES DLI DIVN workbook, 359 records as at 14 August 2026. Geographic data © OpenStreetMap contributors; state boundaries © geoBoundaries / DataMeet India / ECI.</p>
         </div>
@@ -1981,6 +1972,7 @@ function applyLod(fast){
   clearTimeout(MAP.dc);MAP.dc=setTimeout(declutterLabels,60);
 }
 function renderAttention(){
+  if(!el("attentionList"))return; /* panel removed from the page */
   const rows=[];
   SECTIONS.forEach(s=>{
     if(mapFocus&&s.code!==mapFocus)return;
@@ -2258,7 +2250,7 @@ el("zOut").onclick=()=>{const f=viewFocus();zoom(1.6,f[0],f[1]);};
     SECTIONS.map(s=>'<option value="'+esc(s.code)+'">TI/'+esc(s.code)+' — '+esc(s.name)+'</option>').join("");
   /* Only the list is rebuilt — re-rendering the whole map on every keystroke
      would redraw 359 gates for nothing. */
-  el("attSearch").addEventListener("input",e=>{attentionQuery=e.target.value;renderAttention();});
+  if(el("attSearch"))el("attSearch").addEventListener("input",e=>{attentionQuery=e.target.value;renderAttention();});
   el("trackFilter").onchange=e=>{trackFilter=e.target.value;renderMap();};
   initLayerMenu();
 }
@@ -2364,6 +2356,7 @@ renderMapLegend=function(){
   tgl.onclick=()=>{legendOpen=!legendOpen;legendUserSet=true;renderMapLegend();};
 };
 renderAttention=function(){
+  if(!el("attentionList"))return; /* panel removed from the page */
   const q=attentionQuery.trim().toLowerCase();
   const stations=(mapFocus
     ? (SECTIONS.find(s=>s.code===mapFocus)||{stations:[]}).stations.map(st=>({st,ti:mapFocus,code:mapFocus}))
