@@ -1089,7 +1089,12 @@ function gatesForInspection(r){
   /* An explicit LC No. cell is authoritative and skips prose parsing entirely.
      It is the only way to resolve a row like "Lxing no.16C ,22C,25C,30C" on a
      TI that has three different gates numbered 16 on three block sections. */
-  const explicit=String(r.lcNo==null?"":r.lcNo).trim().toUpperCase();
+  /* An LC No. cell with no digit in it ("HUK", "GUH-MUD") holds a station or
+     section code, not a gate number. It cannot identify a gate, so it is
+     ignored and the gate is read from the Station / remarks text instead. A
+     cell that does contain a number stays authoritative, as before. */
+  const explicitRaw=String(r.lcNo==null?"":r.lcNo).trim().toUpperCase();
+  const explicit=/\d/.test(explicitRaw)?explicitRaw:"";
   const tokens=explicit
     ? new Set(explicit.split(/[^0-9A-Z-]+/).filter(Boolean))
     : gateNumberTokens(gateNumberText(r));
