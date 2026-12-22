@@ -619,6 +619,13 @@ tbody tr:last-child td{border-bottom:none}
 .map-dialog-stage{overflow:auto;display:grid;place-items:start center;padding:var(--sp4);cursor:grab}
 .map-dialog-stage img{display:block;width:calc(1191px * var(--sheet-zoom,1));max-width:none;height:auto;background:#fff;box-shadow:0 12px 45px rgba(0,0,0,.45)}
 @media(max-width:860px){.map-sheet-grid{grid-template-columns:1fr}.map-tools{right:12px}.geo-map{height:72vh}}
+/* Nav Sanraksha section */
+#s-navs iframe{display:block;width:100%;border:0;background:var(--plane)}
+body.navs .content,body.navs #monthSelect,body.navs #syncState,body.navs #syncBtn,body.navs #topSub,body:not(.navs) #navsSub{display:none!important}
+body.navs .nav-link.active:not(#navsBtn){background:transparent;color:var(--ink-2);border-color:transparent;font-weight:inherit}
+body.navs .nav-link.active:not(#navsBtn) .nav-dot{background:var(--ink-3)}
+body.navs #navsBtn{background:var(--surface-2);color:var(--ink);border-color:var(--edge-2);font-weight:600}
+body.navs #navsBtn .nav-dot{background:var(--s1)}
 </style>
 </head>
 <body>
@@ -644,6 +651,8 @@ tbody tr:last-child td{border-bottom:none}
       <div class="nav-group">Overview</div>
       <button class="nav-link active" data-goto="s-overview" type="button"><span class="nav-dot"></span>Summary</button>
       <button class="nav-link" data-goto="s-map" type="button"><span class="nav-dot"></span>Unified division map</button>
+      <div class="nav-group">Daily safety</div>
+      <button class="nav-link" id="navsBtn" data-goto="s-navs" type="button"><span class="nav-dot"></span>Nav Sanraksha</button>
       <div class="nav-group">Inspection</div>
       <button class="nav-link" data-goto="s-coverage" type="button"><span class="nav-dot"></span>Station coverage<span class="nav-count" id="navCoverage"></span></button>
       <button class="nav-link" data-goto="s-analysis" type="button"><span class="nav-dot"></span>Analysis</button>
@@ -665,6 +674,7 @@ tbody tr:last-child td{border-bottom:none}
         <div class="topbar-division">Delhi Division</div>
         <div class="topbar-title">Sectional Traffic Inspector Performance</div>
         <small class="topbar-sub" id="topSub">Northern Railway · —</small>
+        <small class="topbar-sub" id="navsSub">Ninefold Safety · daily station report</small>
       </div>
       <select class="select" id="monthSelect" aria-label="Reporting period">
         <option value="all">All months (full year)</option>
@@ -679,6 +689,9 @@ tbody tr:last-child td{border-bottom:none}
       <button class="btn" id="themeBtn" type="button">Light</button>
       <button class="btn btn-primary" id="syncBtn" type="button">Synchronise</button>
     </header>
+
+    <!-- Nav Sanraksha: separate page, own login; its data never enters this file -->
+    <section id="s-navs" hidden></section>
 
     <div class="content">
 
@@ -2860,6 +2873,27 @@ function pickDefaultMonth(){
     el("monthSelect").value=period;
     renderAll();
   });
+})();
+</script>
+<script>
+/* Nav Sanraksha section: shows ../nav-sanraksha/ beside the KPI pages. */
+(function(){
+  const sec=document.getElementById("s-navs"),btn=document.getElementById("navsBtn"),title=document.querySelector(".topbar-title"),bar=document.querySelector(".topbar");
+  const kpiTitle=title.textContent;let frame=null;
+  const key=()=>(/^#k=([a-z0-9]{20,64})$/.exec(location.hash)||[])[1]||"";
+  const size=()=>{if(frame)frame.style.height=Math.max(420,window.innerHeight-bar.offsetHeight)+"px";};
+  const theme=()=>{try{frame.contentDocument.documentElement.setAttribute("data-theme",document.documentElement.getAttribute("data-theme"));}catch(e){return;}};
+  function open(){
+    if(!frame){frame=document.createElement("iframe");frame.title="Nav Sanraksha";frame.onload=theme;frame.src="../nav-sanraksha/"+(key()?"#k="+key():"");sec.append(frame);}
+    document.body.classList.add("navs");sec.hidden=false;title.textContent="Nav Sanraksha";
+    window.scrollTo(0,0);size();
+  }
+  function close(){if(!document.body.classList.contains("navs"))return;document.body.classList.remove("navs");sec.hidden=true;title.textContent=kpiTitle;btn.classList.remove("active");}
+  document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest(".nav-link");if(b)(b===btn?open:close)();},true);
+  window.addEventListener("resize",size);
+  window.addEventListener("hashchange",()=>{if(key()){if(frame){frame.remove();frame=null;}open();}});
+  new MutationObserver(()=>{if(frame)theme();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  if(key())open();
 })();
 </script>
 </body>
